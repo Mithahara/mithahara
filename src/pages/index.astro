@@ -1,59 +1,245 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import CtaBand from '../components/CtaBand.astro';
+import { odooApps, odooAppHref, formatPrice } from '../data/odooApps.js';
+
+const byTech = (tech) => {
+  const app = odooApps.find((a) => a.tech === tech);
+  if (!app) throw new Error(`homepage: ${tech} is not in odooApps.js`);
+  return app;
+};
+const freeCount = odooApps.filter((a) => !a.price).length;
+
+const problems = [
+  ["The vendor quoted from last year's drawing", 'mh_purchase_product_docs'],
+  ['A customer emailed us and Odoo has no trace of it', 'mh_lost_messages_routing'],
+  ['One RFQ has to be split between two vendors', 'mh_purchase_split'],
+  ['A payment arrived and was never fully applied', 'mh_unapplied_payments'],
+  ['Every accountant can open the payroll journal', 'mh_accounting_journal_control'],
+].map(([text, tech]) => ({ text, app: byTech(tech) }));
+
+// Odoo's own categories, grouped the way a buyer would look for them.
+const groups = [
+  ['Inventory', ['Inventory', 'Warehouse']],
+  ['Website and shop', ['Website']],
+  ['Access and admin', ['Tools', 'Extra Tools', 'Administration']],
+  ['Sales and contacts', ['Sales', 'Contacts']],
+  ['Accounting', ['Accounting']],
+  ['Email and productivity', ['Productivity', 'Discuss']],
+  ['Projects and services', ['Services', 'Project']],
+  ['Marketing', ['Marketing']],
+  ['Human resources', ['Human Resources']],
+  ['Purchasing', ['Purchases']],
+  ['Manufacturing', ['Manufacturing']],
+  ['Point of sale', ['Point of Sale']],
+];
+const top = (a) => (a.category || 'Other').split('/')[0].trim();
+const known = new Set(groups.flatMap(([, cats]) => cats));
+const unknown = odooApps.filter((a) => !known.has(top(a)));
+if (unknown.length) throw new Error(`homepage: ungrouped category ${top(unknown[0])}`);
+const departments = groups.map(([name, cats]) => ({
+  name,
+  href: `/odoo-apps/?cat=${encodeURIComponent(cats.join(','))}`,
+  count: odooApps.filter((a) => cats.includes(top(a))).length,
+}));
+
+const guides = Object.values(import.meta.glob('./odoo-guides/*.md', { eager: true }))
+  .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
+const shown = byTech('mh_purchase_product_docs');
 ---
-<Layout path="/">
-  <section class="hero-section">
-    <div class="hero-container" style="display: block; text-align: center;">
-      <span class="log-tag">log/000 — Panchkula</span>
-      <h1 class="hero-title">Mithahara</h1>
-      <p class="hero-subtitle">Healthy, Hygienic &amp; Sustainable, Every Day</p>
-      <p class="hero-description" style="max-width: 560px; margin: 0 auto 2rem;">Building sustainable ways to hit your daily dietary goals — through food ventures and the software that supports them.</p>
-      <div class="hero-actions" style="justify-content: center;">
-        <a class="cta-button primary" href="/ahar">Ahar</a>
-        <a class="cta-button secondary" href="/mansahara">Masa Ahar</a>
-        <a class="cta-button secondary" href="/apps">Apps</a>
-      </div>
-    </div>
-  </section>
+<Layout
+  path="/"
+  title="Odoo apps for everyday jobs"
+  description={`${odooApps.length} apps for Odoo 19 and 20, ${freeCount} of them free. Describe the problem and find the app, or read the how-to guides.`}
+>
+  <div class="home">
+    <section class="finder">
+      <div class="wrap">
+        <h1>What is Odoo making you do by hand?</h1>
+        <p class="sub">{odooApps.length} apps for Odoo 19 and 20. {freeCount} are free.</p>
 
-  <section class="ventures-section">
-    <div class="container">
-      <h2 class="section-title">Three Ways In</h2>
-      <p class="venture-tagline">One Parent Brand, A Few Ways to Live It</p>
-      <div class="ventures-grid">
-        <a class="venture-card-lg" href="/ahar">
-          <div class="venture-card-head">
-            <h3>Ahar</h3>
-            <span class="log-tag">Active</span>
-          </div>
-          <p>Healthy, hygienic, sustainable vegetarian food — served fresh every day in Panchkula, 7:00–14:30.</p>
-          <span class="learn-more">Explore Ahar →</span>
-        </a>
-        <a class="venture-card-lg upcoming" href="/mansahara">
-          <div class="venture-card-head">
-            <h3>Masa Ahar</h3>
-            <span class="log-tag gold">Coming Soon</span>
-          </div>
-          <p>Same mission as Ahar, extended to non-vegetarian food. We're getting it ready — check back soon.</p>
-          <span class="learn-more">See what's coming →</span>
-        </a>
-        <a class="venture-card-lg" href="/apps">
-          <div class="venture-card-head">
-            <h3>Apps</h3>
-            <span class="log-tag">Shipping</span>
-          </div>
-          <p>Chrome extensions and Odoo apps we build and ship at a fast pace.</p>
-          <span class="learn-more">Browse the apps →</span>
-        </a>
-      </div>
-    </div>
-  </section>
+        <form action="/odoo-apps/" method="get" role="search" class="box">
+          <label for="q" class="vh">Search the Odoo apps</label>
+          <input id="q" name="q" type="search" placeholder="Try “approval” or “stock count”" autocomplete="off" />
+          <button type="submit">Search apps</button>
+        </form>
 
-  <CtaBand
-    title="One Mission, A Few Ways to Live It"
-    description="Explore Ahar, look out for Masa Ahar, and power your workflow with our apps"
-    ctaLabel="Contact Us"
-    ctaHref="/contact"
-  />
+        <div class="results">
+          <p id="status" class="status" aria-live="polite">For example</p>
+          <ul id="list">
+            {problems.map(({ text, app }) => (
+              <li><a href={odooAppHref(app)}>
+                <span class="what">{text}</span>
+                <span class="app">{app.name}</span>
+                <span class="price">{formatPrice(app)}</span>
+              </a></li>
+            ))}
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <h2>Browse by department</h2>
+      <ul class="depts">
+        {departments.map((d) => (<li><a href={d.href}><span>{d.name}</span><span class="num">{d.count}</span></a></li>))}
+      </ul>
+      <p class="note">Apps install on Odoo.sh and on-premise databases. Odoo Online does not allow third-party apps.</p>
+    </section>
+
+    <section class="demo">
+      <div class="wrap demo-grid">
+        <div>
+          <h2>The drawing goes out with the RFQ</h2>
+          <p>Flag a file once on the product. When a buyer presses Send by Email, it is already attached.</p>
+          <p class="links">
+            <a class="btn" href={odooAppHref(shown)}>See {shown.name}</a>
+            <a href="/odoo-guides/send-drawings-with-rfq/">Read the guide</a>
+          </p>
+        </div>
+        <img src="/odoo-apps/purchase-product-docs/images/pp-composer.webp" width="1000" height="859" loading="lazy"
+          alt="Odoo's Compose Email window for an RFQ, with the order PDF and two product drawings already attached" />
+      </div>
+    </section>
+
+    <section class="wrap block">
+      <h2>Do it with or without an app</h2>
+      <ul class="guides">
+        {guides.slice(0, 6).map((g) => (<li><a href={`${g.url}/`}>{g.frontmatter.title}</a></li>))}
+      </ul>
+      <p><a href="/odoo-guides/">All {guides.length} guides</a></p>
+    </section>
+
+    <section class="also">
+      <div class="wrap">
+        <h2>Also from Mithahara</h2>
+        <div class="also-grid">
+          <div class="food">
+            <h3><a href="/ahar">Ahar</a></h3>
+            <p>Our vegetarian kitchen in Sector 14, Panchkula. Idli, appam, uttapam and paranthas.</p>
+          </div>
+          <div>
+            <h3><a href="/apps/clipmark">ClipMark</a></h3>
+            <p>A Chrome extension that turns YouTube videos into notes and flashcards.</p>
+          </div>
+          <div>
+            <h3><a href="/apps/duckout">Duckout</a></h3>
+            <p>A Chrome extension that hides a tab with one key and keeps it running.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
 </Layout>
+
+<script>
+  const input = document.getElementById('q') as HTMLInputElement;
+  const list = document.getElementById('list')!;
+  const status = document.getElementById('status')!;
+  const startRows = [...list.children];
+  const startText = status.textContent;
+  type Row = { n: string; h: string; p: string; s: string; t: string };
+  let index: Promise<Row[]> | undefined;
+  const load = () => (index ??= fetch('/odoo-apps/search.json').then((r) => {
+    if (!r.ok) throw new Error(String(r.status));
+    return r.json();
+  }).catch((e) => { index = undefined; throw e; }));
+
+  const span = (cls: string, text: string) => {
+    const el = document.createElement('span');
+    el.className = cls; el.textContent = text;
+    return el;
+  };
+
+  // Summaries end in search keywords after a colon; some start with a bare label instead of a sentence.
+  const what = (r: Row) => { const lead = r.s.split(':')[0]; return lead.length < 45 && r.t ? r.t : lead; };
+
+  async function update() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) { list.replaceChildren(...startRows); status.textContent = startText; return; }
+    let rows: Row[];
+    try { rows = await load(); } catch {
+      status.textContent = 'Live results did not load. Press Search apps to see the full list.';
+      return;
+    }
+    if (q !== input.value.trim().toLowerCase()) return; // a newer keystroke won
+    const words = q.split(/\s+/);
+    const hits = rows
+      .filter((r) => { const text = `${r.n} ${r.s} ${r.t}`.toLowerCase(); return words.every((w) => text.includes(w)); })
+      .sort((a, b) => Number(b.n.toLowerCase().includes(q)) - Number(a.n.toLowerCase().includes(q)));
+    status.textContent = hits.length === 0 ? 'No app matches that. Try one shorter word.'
+      : hits.length > 5 ? `${hits.length} apps match. Showing 5; press Search apps for the rest.`
+      : `${hits.length} ${hits.length === 1 ? 'app matches' : 'apps match'}`;
+    list.replaceChildren(...hits.slice(0, 5).map((r) => {
+      const li = document.createElement('li'); const a = document.createElement('a');
+      a.href = r.h; a.append(span('what', what(r)), span('app', r.n), span('price', r.p));
+      li.append(a); return li;
+    }));
+  }
+  input.addEventListener('focus', () => { load().catch(() => {}); }, { once: true });
+  input.addEventListener('input', update);
+  if (input.value) update();
+</script>
+
+<style is:global>
+  .home { line-height: 1.55; }
+  .home .wrap { max-width: 1100px; margin: 0 auto; padding-inline: 1.25rem; }
+  .home h1, .home h2, .home h3 { text-wrap: balance; margin: 0; }
+  .home h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.12; }
+  .home ul { list-style: none; margin: 0; padding: 0; }
+  .home .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .home .num, .home .price { font-variant-numeric: tabular-nums; }
+
+  .home .finder { background: var(--moss-deep); color: #fff; padding: clamp(3rem, 8vw, 6rem) 0 clamp(3rem, 6vw, 5rem); }
+  .home h1 { font-size: clamp(2.4rem, 6.4vw, 4.9rem); line-height: 1.02; max-width: 20ch; }
+  .home .sub { font-size: 1.125rem; margin: 1.25rem 0 2rem; }
+  .home .box { display: flex; background: #fff; border-radius: 12px; padding: 6px; }
+  .home .box:focus-within { outline: 3px solid var(--gold); outline-offset: 2px; }
+  .home .box input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 1.125rem; color: var(--ink); padding: 0.8rem 1rem; outline: 0; }
+  .home .box input::placeholder { color: var(--text-muted); opacity: 1; }
+  .home .box button { border: 0; border-radius: 8px; background: var(--gold); color: var(--ink); font: 600 1rem var(--font-sans); padding: 0 1.4rem; min-height: 48px; cursor: pointer; }
+  .home .box button:hover { background: #f0ad8b; }
+  .home .results { margin-top: 1.75rem; min-height: 21.5rem; }
+  .home .status { margin: 0 0 0.5rem; color: #cfe0d6; }
+  .home .results li { border-top: 1px solid rgb(255 255 255 / 0.2); }
+  .home .results a { display: grid; grid-template-columns: minmax(0, 1fr) 15rem 4.5rem; gap: 1.5rem; align-items: baseline; padding: 0.95rem 0; color: #fff; text-decoration: none; }
+  .home .results .what { font: 500 1.25rem/1.3 var(--font-serif); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .home .results .price { text-align: right; }
+  .home .results a:hover .what { text-decoration: underline; text-underline-offset: 4px; }
+  .home .finder a:focus-visible { outline-color: var(--gold); }
+
+  .home .block { padding-block: clamp(3.5rem, 7vw, 6rem); }
+  .home .depts { columns: 3; column-gap: 3rem; margin-top: 2rem; }
+  .home .depts li { break-inside: avoid; }
+  .home .depts a { display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-sand); padding: 0.85rem 0; color: var(--ink); text-decoration: none; }
+  .home .depts a:hover { color: var(--moss); border-color: var(--moss); }
+  .home .depts .num { color: var(--text-muted); }
+  .home .note { color: var(--text-muted); margin: 1.75rem 0 0; }
+
+  .home .demo { background: var(--moss-tint); padding: clamp(3rem, 7vw, 6rem) 0; }
+  .home .demo-grid { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(2rem, 5vw, 4.5rem); align-items: center; }
+  .home .demo p { font-size: 1.125rem; margin: 1.1rem 0 0; }
+  .home .demo img { width: 100%; height: auto; display: block; clip-path: inset(1.2% 1.8% 1.2% 0.3% round 10px); }
+  .home .links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; }
+  .home .btn { background: var(--moss); color: #fff; font-weight: 600; font-size: 1rem; text-decoration: none; border-radius: 8px; padding: 0.8rem 1.2rem; }
+  .home .btn:hover { background: var(--moss-dark); }
+  .home .block p a, .home .links a:not(.btn) { color: var(--moss-dark); }
+
+  .home .guides { display: grid; grid-template-columns: 1fr 1fr; gap: 0 3rem; margin: 2rem 0 1.5rem; }
+  .home .guides a { display: block; height: 100%; padding: 1.1rem 0; border-top: 1px solid var(--border-sand); font: 500 1.2rem/1.3 var(--font-serif); color: var(--ink); text-decoration: none; }
+  .home .guides a:hover { color: var(--moss); text-decoration: underline; text-underline-offset: 4px; }
+
+  .home .also { background: var(--gold-tint); padding: clamp(3rem, 6vw, 5rem) 0; }
+  .home .also-grid { display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 2.5rem; margin-top: 2rem; }
+  .home .also h3 { font-size: 1.35rem; }
+  .home .also h3 a { color: var(--ink); text-underline-offset: 4px; }
+  .home .also p { margin: 0.5rem 0 0; max-width: 40ch; }
+
+  @media (max-width: 768px) {
+    .home .box { flex-direction: column; gap: 6px; }
+    .home .results a { grid-template-columns: 1fr auto; gap: 0.15rem 1rem; }
+    .home .results .what { grid-column: 1 / -1; }
+    .home .results .app, .home .results .price { color: #cfe0d6; }
+    .home .depts { columns: 1; }
+    .home .demo-grid, .home .guides, .home .also-grid { grid-template-columns: 1fr; }
+  }
+</style>

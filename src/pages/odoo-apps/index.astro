@@ -130,9 +130,9 @@ const description =
       const q = searchInput.value.trim().toLowerCase();
       let visible = 0;
       for (const row of rows) {
-        const matchesCat = activeCat === 'all' || row.dataset.category === activeCat;
+        const matchesCat = activeCat === 'all' || activeCat.split(',').includes(row.dataset.category);
         const matchesPrice = activePrice === 'all' || row.dataset.free === (activePrice === 'free' ? '1' : '0');
-        const matchesSearch = !q || (row.dataset.search || '').includes(q);
+        const matchesSearch = q.split(/\s+/).every((w) => (row.dataset.search || '').includes(w));
         const show = matchesCat && matchesPrice && matchesSearch;
         row.classList.toggle('sap-hidden', !show);
         if (show) visible++;
@@ -140,6 +140,13 @@ const description =
       if (countEl) countEl.textContent = String(visible);
       if (emptyState) emptyState.style.display = visible === 0 ? 'block' : 'none';
     }
+
+    // Links from the homepage arrive as ?q=late+invoice or ?cat=Inventory,Warehouse
+    const params = new URLSearchParams(location.search);
+    searchInput.value = params.get('q') || '';
+    activeCat = params.get('cat') || 'all';
+    catPills.forEach((b) => b.classList.toggle('active', activeCat.split(',').includes(b.dataset.cat)));
+    applyFilters();
 
     if (searchInput) searchInput.addEventListener('input', applyFilters);
     catPills.forEach((btn) => btn.addEventListener('click', () => {
