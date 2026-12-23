@@ -1,7 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import FaqAccordion from '../components/FaqAccordion.astro';
-import { menu, contacts } from '../data/site.js';
+import PageTop from '../components/PageTop.astro';
+import { menu, contacts, faqs } from '../data/site.js';
 
 const jsonLd = {
   "@context": "https://schema.org",
@@ -30,63 +30,68 @@ const jsonLd = {
   "sameAs": [contacts.whatsapp],
 };
 
-const itemCount = menu.reduce((n, category) => n + category.items.length, 0);
+const faqJsonLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": faqs.map((f) => ({
+    "@type": "Question", "name": f.question, "acceptedAnswer": { "@type": "Answer", "text": f.answer },
+  })),
+};
 ---
 <Layout
   path="/ahar"
   title="Ahar — Fresh Vegetarian Food, Panchkula"
   description="Ahar is Mithahara's vegetarian food venture in Panchkula — fresh idlis, appams, uttapams, and paranthas, served daily 7:00–14:30. Bulk orders welcome."
 >
-  <section class="venture-section" id="ahar">
-    <div class="container">
-      <div class="log-row"><span class="log-tag">log/001 — Active</span></div>
-      <h2 class="section-title">Ahar</h2>
-      <p class="venture-tagline">Mithahara's Vegetarian Venture · Serving 7:00–14:30 Daily</p>
-      <div class="stats-row">
-        <div class="stat"><span class="stat-num">7–14:30</span><span class="stat-label">Open Daily</span></div>
-        <div class="stat"><span class="stat-num">{itemCount}</span><span class="stat-label">Menu Items</span></div>
-        <div class="stat"><span class="stat-num">2025</span><span class="stat-label">Serving Since</span></div>
-      </div>
-    </div>
-  </section>
+  <PageTop title="Ahar" lead="Vegetarian food in Sector 14, Panchkula. Idli, appam, uttapam and paranthas, served from 7 AM to 2:30 PM.">
+    <p class="actions">
+      <a class="btn" href={`mailto:${contacts.email}?subject=Bulk%20order`}>Ask about a bulk order</a>
+      <a href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">Join our WhatsApp channel</a>
+    </p>
+  </PageTop>
 
-  <section class="sand-band">
-    <div class="container">
-      <h3 class="subsection-title">Menu</h3>
-      <div class="menu-grid">
-        {menu.map((category) => (
-          <div class="menu-category">
-            <h3 class="menu-category-title">{category.title}</h3>
-            <div class="menu-items">
-              {category.items.map((item) => (
-                <div class="menu-item">
-                  <span class="menu-item-name">{item.name}</span>
-                  <span class="menu-item-price">{item.price}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
+  <div class="wrap page">
+    <h2>Menu</h2>
+    <div class="menu">
+      {menu.map((category) => (
+        <section>
+          <h3>{category.title}</h3>
+          <dl>
+            {category.items.map((item) => (
+              <div><dt>{item.name}</dt><dd>{item.price.includes('X') ? '' : item.price}</dd></div>
+            ))}
+          </dl>
+        </section>
+      ))}
     </div>
-  </section>
 
-  <section>
-    <div class="container">
-      <h3 class="subsection-title">Frequently Asked</h3>
-      <FaqAccordion />
+    <h2>Questions</h2>
+    <div class="faq">
+      {faqs.map((f) => (<details><summary>{f.question}</summary><p>{f.answer}</p></details>))}
     </div>
-  </section>
 
-  <section>
-    <div class="container">
-      <div class="contact-card">
-        <span class="contact-email">{contacts.email}</span>
-        <div class="contact-address">{contacts.address}</div>
-        <a class="contact-whatsapp" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">Join our WhatsApp channel →</a>
-      </div>
-    </div>
-  </section>
+    <h2>Find us</h2>
+    <p>{contacts.address}</p>
+  </div>
 
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <script type="application/ld+json" set:html={JSON.stringify(faqJsonLd)} />
 </Layout>
+
+<style>
+  .page { padding-block: clamp(2.5rem, 5vw, 4rem) 5rem; line-height: 1.6; }
+  h2 { font-size: clamp(1.6rem, 2.8vw, 2.1rem); line-height: 1.15; margin: 3.5rem 0 1.25rem; }
+  h2:first-child { margin-top: 0; }
+  h3 { font-size: 1.25rem; margin: 0 0 0.5rem; color: var(--gold-text); }
+  .menu { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 2.5rem 3.5rem; }
+  dl { margin: 0; }
+  dl div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.65rem 0; border-top: 1px solid var(--border-sand); }
+  dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .faq { max-width: 68ch; }
+  details { border-top: 1px solid var(--border-sand); }
+  details:last-child { border-bottom: 1px solid var(--border-sand); }
+  summary { cursor: pointer; font-weight: 600; padding: 0.85rem 0; }
+  details p { margin: 0 0 1rem; }
+  @media (max-width: 768px) { .menu { grid-template-columns: 1fr; } }
+</style>
+

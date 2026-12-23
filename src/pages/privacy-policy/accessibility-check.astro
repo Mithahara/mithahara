@@ -1,4 +1,5 @@
 ---
+import PageTop from '../../components/PageTop.astro';
 import Layout from '../../layouts/Layout.astro';
 const lastUpdated = 'September 2026';
 ---
@@ -7,10 +8,9 @@ const lastUpdated = 'September 2026';
   title="Privacy Policy: Mithahara Accessibility Check"
   description="What the Mithahara Accessibility Check Shopify app reads from your store, what it keeps, and how it is deleted."
 >
-  <section class="page-section">
-    <div class="container">
-      <h2 class="section-title">Privacy Policy: Mithahara Accessibility Check</h2>
-      <p class="page-meta">Last updated: {lastUpdated}</p>
+  <PageTop title="Privacy Policy: Mithahara Accessibility Check" lead={`Last updated: ${lastUpdated}`} />
+  <div class="wrap">
+    <div class="text">
 
       <p>
         This page covers the Mithahara Accessibility Check app for Shopify. It scans your online
@@ -19,7 +19,7 @@ const lastUpdated = 'September 2026';
         rest of Mithahara. "We" means Mithahara.
       </p>
 
-      <h3>What the app reads from your store</h3>
+      <h2>What the app reads from your store</h2>
       <ul>
         <li>Your shop's domain, and the access token Shopify gives us when you install the app.</li>
         <li>
@@ -38,7 +38,7 @@ const lastUpdated = 'September 2026';
         <li>Which plan you are on, from Shopify's billing system.</li>
       </ul>
 
-      <h3>What we keep</h3>
+      <h2>What we keep</h2>
       <ul>
         <li>Your shop domain, your plan, and the access token (stored encrypted).</li>
         <li>
@@ -49,7 +49,7 @@ const lastUpdated = 'September 2026';
         <li>The alt text you type into the editor, and the time you saved it.</li>
       </ul>
 
-      <h3>What we do not collect</h3>
+      <h2>What we do not collect</h2>
       <ul>
         <li>
           Your customers' names, emails, addresses or orders, and any payment details. The app
@@ -61,26 +61,26 @@ const lastUpdated = 'September 2026';
         </li>
       </ul>
 
-      <h3>What the app changes in your store</h3>
+      <h2>What the app changes in your store</h2>
       <p>
         Nothing, unless you are on the paid plan and press Save on an alt-text entry. That writes
         the text you typed to that one image through Shopify's API.
       </p>
 
-      <h3>How we use it</h3>
+      <h2>How we use it</h2>
       <p>
         Only to run your scans, show you the results, apply the alt text you approve, produce your
         report, and answer your support questions. We don't sell your data, use it for advertising,
         or use it to train AI models. The app does not send your pages to any AI service.
       </p>
 
-      <h3>Who else handles it</h3>
+      <h2>Who else handles it</h2>
       <p>
         Shopify (the platform you installed us from), and the cloud host that runs the app and its
         database. We share data with nobody else, except where the law requires it.
       </p>
 
-      <h3>Uninstalling and deletion</h3>
+      <h2>Uninstalling and deletion</h2>
       <p>
         When you uninstall, the access token stops working at once. Shopify then sends us a
         shop-erasure request, and we delete your shop's stored data, including scan results and
@@ -92,30 +92,30 @@ const lastUpdated = 'September 2026';
         no customer data, there is nothing to return or delete, and we confirm that to Shopify.
       </p>
 
-      <h3>Your rights</h3>
+      <h2>Your rights</h2>
       <p>
         If you are in the EU, UK or another region with data protection law, you can ask us for a
         copy of the data we hold about your shop, ask us to correct or delete it, and complain to
         your local data protection authority. The information we hold is limited to the list above.
       </p>
 
-      <h3>Security</h3>
+      <h2>Security</h2>
       <p>
         Data travels over HTTPS, and access tokens are encrypted at rest. No system is perfectly
         secure; if we learn of a breach affecting your shop we will tell you without undue delay.
       </p>
 
-      <h3>Changes</h3>
+      <h2>Changes</h2>
       <p>
         If we change what the app collects, we will update this page and its date before the
         change goes live.
       </p>
 
-      <h3>Contact</h3>
+      <h2>Contact</h2>
       <p>
         Questions or requests about this policy:{' '}
         <a href="mailto:support@mithahara.com">support@mithahara.com</a>.
       </p>
     </div>
-  </section>
+  </div>
 </Layout>

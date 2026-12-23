@@ -1,32 +1,28 @@
 # Mithahara design system
 
-Structure and rules follow the Cohere design MD (getdesign `cohere`): flat surfaces, hairline borders, pill CTAs, rounded media cards, huge tight display type, one dark band per page, uppercase mono labels. Colours and fonts are ours.
+One site, two halves: Odoo apps first, food on its own pages. Colours, fonts and logo are unchanged from the earlier design; the layout is new (December 2026).
 
-## Fonts (unchanged)
-Spectral (headings, weight 500, tracking -0.02 to -0.035em) / Archivo (body and UI) / Space Mono (labels, uppercase).
+## Fonts
+Spectral (headings, and the "what it does" line in lists) / Archivo (body and UI) / Space Mono (code only).
 
-## Colour roles (Cohere role -> our token)
+## Colour roles
 | Role | Token |
 |---|---|
-| canvas (default page background) | `--canvas` #FFFFFF |
-| warm cream (sparingly, legacy) | `--sand` #F6F1E2, `--sand-card` #F2ECD8 |
+| page background | `--canvas` #FFFFFF |
+| band at the top of every page | `--moss-deep` #1B3F2E, white text |
+| primary button, links | `--moss` #337958, `--moss-dark` #295F45 |
+| button inside the dark band | `--gold` #E89B75 with `--ink` text |
+| tinted band or callout | `--moss-tint`; food and warnings use `--gold-tint` |
 | hairline | `--border-sand` #E0D8B8 |
-| ink / footer | `--ink` #201D15 |
-| deep-green dark band | `--moss-deep` #1B3F2E |
-| brand green (primary CTA, links, chips, focus) | `--moss` #337958, `--moss-dark` #295F45 |
-| teal tint surface (alternating section band) | `--moss-tint` (moss mixed 10% into white) |
-| coral accent (labels, prices, Coming Soon chip) | `--gold` #E89B75, `--gold-text` #B5502E |
-| coral tint surface (alternating section band, stat strip) | `--gold-tint` (gold mixed 18% into white) |
-| muted text | `--text-muted` #565042 |
+| text / muted text | `--ink` #201D15 / `--text-muted` #565042 |
 
-## Shape
-Radius: 4 / 8 (`--r-sm`) / 16 (`--r-md` cards) / 22 (`--r-lg` bands) / 32 (`--r-pill` buttons). Chips are fully round. No shadows, no left accent bars.
+## Pieces
+- `components/PageTop.astro`: the dark band (title, lead, optional crumb, actions). Every inside page starts with it. The app page draws its own, because its buy card overlaps the band.
+- `.wrap` 1100px column, `.text` 68ch reading column, `.btn`, `.actions`, `.rows` (ruled list of links). All in `styles/global.css`.
 
 ## Rules
-- Canvas is white. Pages alternate white sections with one teal-tint (`--moss-tint`) or coral-tint (`--gold-tint`) band for rhythm — never fall back to the cream `--sand` family as the default wash.
-- Primary CTA: moss (teal) pill, white text (sand pill on a dark band, for contrast). Secondary: 1px ink outline pill.
-- Cards sitting inside a tinted section are `--canvas` (white) so they read as a layer above the tint, not blended into it.
-- Coral/gold can now fill a soft surface (a tint band, a stat strip) as well as small accents (labels, prices, one chip) — keep it to one tinted surface per page, not the whole page.
-- One dark `--moss-deep` band per page (the closing CTA).
-- Open space and ruled rows over boxed cards where a list will do.
-- Focus: 2px moss outline.
+- Lists are ruled rows, not cards. A row says what the thing does first, then its name and price.
+- No uppercase mono labels, tag chips or decorative numbers.
+- Prices: `$29`, `Free`, or `Free for now` / "Free for a limited time" for apps that used to be paid (`freeForNow`, from `Odoo-Apps/tools/free_for_now.json`).
+- Limits, hosting and paid dependencies are always visible, never folded. Test tables and version notes may be folded.
+- Buttons and fields are at least 44px high; focus outline is always visible.

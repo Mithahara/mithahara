@@ -1,7 +1,7 @@
 ---
 import Layout from './Layout.astro';
-import '../styles/sap.css';
-import { odooApps, odooAppHref } from '../data/odooApps.js';
+import PageTop from '../components/PageTop.astro';
+import { odooApps, odooAppHref, formatPrice } from '../data/odooApps.js';
 
 const { title, description, tech, disclosure, odooUrl, odooLabel } = Astro.props.frontmatter;
 const app = odooApps.find((a) => a.tech === tech);
@@ -9,26 +9,28 @@ if (!app) throw new Error(`guide "${title}": no app ${tech} in odooApps.js`);
 ---
 
 <Layout title={title} description={description} path={Astro.url.pathname}>
-  <article class="guide">
-    <p><a href="/odoo-guides/">All Odoo guides</a></p>
-    <h1>{title}</h1>
-    <p class="guide-note">{disclosure}</p>
-    <slot />
-    <h2>Links</h2>
-    <ul>
-      <li><a href={odooUrl} rel="sponsored nofollow noopener">Odoo {odooLabel} (affiliate link)</a></li>
-      <li><a href={odooAppHref(app)}>{app.name} for Odoo</a></li>
-    </ul>
-    <p class="guide-note">{disclosure}</p>
-  </article>
+  <PageTop title={title} crumb="Guides" crumbHref="/odoo-guides/" />
+  <div class="wrap">
+    <article class="text">
+      <p class="note">{disclosure}</p>
+      <slot />
+      <aside>
+        <p class="name"><a href={odooAppHref(app)}>{app.name}</a></p>
+        <p>{app.tagline || app.summary.split(':')[0]}</p>
+        <p class="actions">
+          <a class="btn" href={odooAppHref(app)}>See the app</a>
+          <span>{app.freeForNow ? 'Free for a limited time' : formatPrice(app)}, for Odoo 19 and 20</span>
+        </p>
+      </aside>
+      <p>New to Odoo? <a href={odooUrl} rel="sponsored nofollow noopener">{odooLabel.startsWith("Odoo") ? odooLabel : `Odoo ${odooLabel}`} (affiliate link)</a></p>
+    </article>
+  </div>
 </Layout>
 
 <style>
-  .guide { max-width: 68ch; margin: 0 auto; padding: 3rem 1.25rem 4rem; line-height: 1.65; overflow-wrap: break-word; }
-  .guide h1 { line-height: 1.15; margin: 0.5rem 0 1.25rem; }
-  .guide :global(h2) { font-size: 1.3rem; margin: 2rem 0 0.5rem; }
-  .guide :global(p), .guide :global(ul) { margin: 0 0 1rem; }
-  .guide :global(ul) { padding-left: 1.25rem; }
-  .guide a, .guide :global(a) { color: var(--moss-dark); text-decoration: underline; }
-  .guide-note { font-size: 0.9rem; border-block: 1px solid currentColor; padding: 0.75rem 0; opacity: 0.8; }
+  .note { color: var(--text-muted); border-bottom: 1px solid var(--border-sand); padding-bottom: 1.25rem; }
+  aside { background: var(--moss-tint); border-radius: 12px; padding: 1.5rem; margin: 2.5rem 0 1.5rem; }
+  aside p { margin: 0; }
+  aside .name { font: 600 1.4rem/1.2 var(--font-serif); margin-bottom: 0.4rem; }
+  aside .actions { margin-top: 1.1rem; }
 </style>

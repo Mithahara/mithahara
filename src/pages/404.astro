@@ -1,12 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageTop from '../components/PageTop.astro';
 ---
-<Layout path="/404" title="Page Not Found" description="The page you're looking for doesn't exist.">
-  <section class="page-section not-found-section">
-    <div class="container">
-      <h2 class="section-title">Page Not Found</h2>
-      <p>That page doesn't exist — it may have moved or been removed.</p>
-      <a class="cta-button primary" href="/">Back to Home</a>
-    </div>
-  </section>
+<Layout path="/404" title="Page not found" description="The page you're looking for doesn't exist.">
+  <PageTop title="That page is not here" lead="It may have moved or been removed. You can search the Odoo apps, or start from the homepage.">
+    <p class="actions"><a class="btn" href="/odoo-apps/">Search the Odoo apps</a><a href="/">Go to the homepage</a></p>
+  </PageTop>
 </Layout>

@@ -25,7 +25,7 @@ const related = odooApps
 // (written for the store's substring matcher) only when there is no tagline.
 // It ends with what a buyer weighs first - the versions covered and the price - so the
 // tagline is the part that gets cut to fit, at a word boundary, never the suffix.
-const metaSuffix = ` Odoo 19 & 20. ${app.price ? formatPrice(app) : 'Free'}.`;
+const metaSuffix = ` Odoo 19 & 20. ${formatPrice(app)}.`;
 const metaLead = (app.tagline || app.summary || '').replace(/[.\s]+$/, '');
 const metaRoom = 158 - metaSuffix.length;
 // A cut tagline should end where a clause ends, not mid-phrase: back up to the last dash, comma or
@@ -63,7 +63,7 @@ const pageTitle = `${app.name} for Odoo 19 & 20`.length + 12 <= 60
 // what it is and the text does not trail off into loose captions.
 const pair = (body, images) => {
   const tail = images.length ? body.slice(-images.length) : [];
-  const matched = tail.length === images.length && body.length > tail.length && tail.every((l) => l.length < 220);
+  const matched = images.length > 0 && body.length > tail.length && tail.every((l) => l.length < 220);
   return {
     text: matched ? body.slice(0, -images.length) : body,
     shots: images.map((src, i) => {
@@ -118,8 +118,8 @@ const graph = [...(faqLd ? [faqLd] : []), ...(app.youtubeId
     <div class="wrap grid">
       <aside>
         <div class="buy">
-          <p class="price">{formatPrice(app)}</p>
-          <p class="per">{app.price ? 'per Odoo version, on the Odoo App Store' : 'on the Odoo App Store'}</p>
+          <p class="price">{app.price ? formatPrice(app) : 'Free'}</p>
+          <p class="per">{app.price ? 'per Odoo version, on the Odoo App Store' : app.freeForNow ? 'for a limited time, on the Odoo App Store' : 'on the Odoo App Store'}</p>
           <a class="get" href={app.storeUrl19} target="_blank" rel="noopener noreferrer">Get it for Odoo 19</a>
           <a class="get" href={app.storeUrl20} target="_blank" rel="noopener noreferrer">Get it for Odoo 20</a>
           <p class="host">Runs on Odoo.sh and on-premise. It cannot be installed on Odoo Online.</p>
@@ -334,7 +334,7 @@ const graph = [...(faqLd ? [faqLd] : []), ...(app.youtubeId
   .related h2 { font-size: clamp(1.6rem, 2.8vw, 2.1rem); margin-bottom: 1.5rem; }
   .related ul { list-style: none; margin: 0; padding: 0; }
   .related li { border-top: 1px solid rgb(27 63 46 / 0.2); }
-  .related a { display: grid; grid-template-columns: minmax(0, 1fr) 15rem 4.5rem; gap: 1.5rem; padding: 1rem 0; color: var(--ink); text-decoration: none; align-items: baseline; }
+  .related a { display: grid; grid-template-columns: minmax(0, 1fr) 15rem 7rem; gap: 1.5rem; padding: 1rem 0; color: var(--ink); text-decoration: none; align-items: baseline; }
   .related .what { font: 500 1.15rem/1.35 var(--font-serif); }
   .related a:hover .what { text-decoration: underline; text-underline-offset: 4px; }
   .related .p { text-align: right; }

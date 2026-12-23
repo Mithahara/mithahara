@@ -1,4 +1,5 @@
 ---
+import PageTop from '../components/PageTop.astro';
 import Layout from '../layouts/Layout.astro';
 const lastUpdated = 'September 2026';
 ---
@@ -7,12 +8,11 @@ const lastUpdated = 'September 2026';
   title="Terms & Conditions"
   description="Terms and conditions for ordering from Ahar and using Mithahara's apps."
 >
-  <section class="page-section">
-    <div class="container">
-      <h2 class="section-title">Terms & Conditions</h2>
-      <p class="page-meta">Last updated: {lastUpdated}</p>
+  <PageTop title="Terms &amp; Conditions" lead={`Last updated: ${lastUpdated}`} />
+  <div class="wrap">
+    <div class="text">
 
-      <h3>Ahar orders</h3>
+      <h2>Ahar orders</h2>
       <p>
         Orders, including bulk orders for offices, events, and gatherings, are confirmed once
         agreed over email or WhatsApp. Menu items and prices are subject to change and may vary
@@ -20,14 +20,14 @@ const lastUpdated = 'September 2026';
         occasional seasonal breaks.
       </p>
 
-      <h3>Apps</h3>
+      <h2>Apps</h2>
       <p>
         BYOK Gateway, Community Cash Reconciler, and Multi-Currency Rounding are distributed
         through the Odoo App Store; ClipMark is distributed through the Chrome Web Store. Use of
         each app is subject to that store's terms in addition to these.
       </p>
 
-      <h3>YouTube</h3>
+      <h2>YouTube</h2>
       <p>
         Our app demo videos are hosted on YouTube and published with the YouTube API Services.
         By watching them, or by using any part of this site that uses YouTube, you agree to be
@@ -36,11 +36,11 @@ const lastUpdated = 'September 2026';
         <a href="/privacy-policy">Privacy Policy</a>.
       </p>
 
-      <h3>Contact</h3>
+      <h2>Contact</h2>
       <p>
         For questions about an order or an app, reach us at{' '}
         <a href="mailto:founder@mithahara.com">founder@mithahara.com</a>.
       </p>
     </div>
-  </section>
+  </div>
 </Layout>

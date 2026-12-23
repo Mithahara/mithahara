@@ -1,0 +1,12 @@
+---
+// The dark band every inside page opens with.
+const { title, lead, crumb, crumbHref } = Astro.props;
+---
+<header class="top">
+  <div class="wrap">
+    {crumb && <p class="crumb"><a href={crumbHref}>{crumb}</a></p>}
+    <h1>{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</header>

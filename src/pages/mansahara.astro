@@ -1,52 +1,22 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import CtaBand from '../components/CtaBand.astro';
+import PageTop from '../components/PageTop.astro';
 import { contacts } from '../data/site.js';
 ---
 <Layout
   path="/mansahara"
   title="Masa Ahar"
-  description="Masa Ahar is Mithahara's upcoming non-vegetarian venture — same mission as Ahar, extended to non-vegetarian food. Coming soon to Panchkula."
+  description="Masa Ahar is Mithahara's planned non-vegetarian kitchen in Panchkula. It is not open yet."
 >
-  <section class="venture-section teaser-section" id="mansahara">
-    <span class="teaser-watermark">log/002</span>
-    <div class="container">
-      <div class="log-row"><span class="log-tag gold">log/002 — Coming Soon</span></div>
-      <h2 class="section-title">Masa Ahar</h2>
-      <p class="venture-tagline">Mithahara's Non-Vegetarian Venture</p>
-      <p class="venture-description">
-        Same mission as Ahar — hitting your daily dietary goals sustainably, healthily, and hygienically —
-        now for non-vegetarian food. We're getting it ready. Check back soon.
+  <PageTop title="Masa Ahar" lead="Our non-vegetarian kitchen, planned for Panchkula. It is not open yet.">
+    <p class="actions"><a class="btn" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">Join WhatsApp to hear when it opens</a></p>
+  </PageTop>
+  <div class="wrap">
+    <div class="text">
+      <p>
+        Masa Ahar will follow the same rules as <a href="/ahar">Ahar</a>: a clean kitchen, careful handling, and
+        eco-friendly ware instead of single-use plastic. It will open in Panchkula before anywhere else.
       </p>
     </div>
-  </section>
-
-  <section class="sand-band">
-    <div class="container">
-      <h3 class="subsection-title">What to Expect</h3>
-      <div class="info-grid">
-        <div class="info-item">
-          <h4>Hygienic by Design</h4>
-          <p>Same kitchen discipline as Ahar — clean prep, careful handling, nothing cut for speed.</p>
-        </div>
-        <div class="info-item">
-          <h4>Eco-Friendly Plating</h4>
-          <p>Served on the same eco-friendly ware as Ahar, not single-use plastic.</p>
-        </div>
-        <div class="info-item">
-          <h4>Panchkula First</h4>
-          <p>Launching in Panchkula alongside Ahar, before it goes anywhere else.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <CtaBand
-    eyebrow="Coming Soon"
-    title="Want to Be First to Know?"
-    description="Join our WhatsApp channel and we'll let you know the moment Masa Ahar opens."
-    ctaLabel="Join WhatsApp Channel"
-    ctaHref={contacts.whatsapp}
-    ctaExternal
-  />
+  </div>
 </Layout>

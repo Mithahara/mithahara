@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import '../../styles/sap.css';
+import PageTop from '../../components/PageTop.astro';
 import { odooApps, odooAppHref, formatPrice } from '../../data/odooApps.js';
 
 const paid = odooApps.filter((app) => app.price > 0);
@@ -22,144 +22,104 @@ const sections = [...groups.entries()]
   }))
   .sort((a, b) => b.apps.length - a.apps.length || a.name.localeCompare(b.name));
 
+const sorted = [...odooApps].sort((a, b) => b.price - a.price || a.name.localeCompare(b.name));
+const cat = (app) => (app.category || 'Other').split('/')[0].trim();
+const FIRST = 40; // rows shown before "Show all"
+
 const description =
   `All ${odooApps.length} Odoo apps built by Mithahara for Odoo 19 and 20 — ${paid.length} paid and ` +
-  `${free.length} free modules covering compliance, accounting, access control, advertising and warehouse.`;
+  `${free.length} free, covering compliance, accounting, access control, advertising and warehouse.`;
 ---
 
 <Layout path="/odoo-apps" title="Odoo Apps" description={description}>
-  <div class="sap">
-    <nav class="sap-rail" aria-label="Breadcrumb">
-      <div class="sap-wrap sap-rail-row">
-        <p class="sap-crumb">Odoo Apps</p>
-      </div>
-    </nav>
+  <PageTop title="Odoo apps" lead={`${odooApps.length} apps for Odoo 19 and 20. ${paid.length} are paid and ${free.length} are free, some of them for a limited time.`}>
+    <form class="find" role="search">
+      <label class="q">Search<input type="search" id="q" name="q" placeholder="Try “approval” or “stock count”" autocomplete="off" /></label>
+      <label>Department
+        <select id="cat" name="cat">
+          <option value="all">All departments</option>
+          {sections.map((s) => <option value={s.name}>{s.name} ({s.apps.length})</option>)}
+        </select>
+      </label>
+      <label>Price
+        <select id="price"><option value="all">Free and paid</option><option value="free">Free</option><option value="paid">Paid</option></select>
+      </label>
+    </form>
+  </PageTop>
 
-    <header class="sap-hero">
-      <div class="sap-wrap">
-        <div class="log-row sap-tags"><span class="log-tag">Odoo 19 · 20</span></div>
-        <h1>Odoo Apps</h1>
-        <p class="sap-lead">
-          {odooApps.length} modules on the Odoo App Store for Odoo 19 and Odoo 20. {free.length} are free and
-          {' '}{paid.length} are paid, and most paid apps have a free counterpart that does one part of the job
-          so you can try the approach before buying.
-        </p>
-        <p><a href="/odoo-guides/">Read the Odoo how-to guides</a></p>
-      </div>
-    </header>
-
-    <section class="sap-band sap-tint" aria-label="At a glance">
-      <div class="sap-wrap sap-tiles">
-        <div class="sap-tile"><p class="sap-tile-n">{odooApps.length}</p><p class="sap-tile-l">apps live</p></div>
-        <div class="sap-tile"><p class="sap-tile-n">{free.length}</p><p class="sap-tile-l">free</p></div>
-        <div class="sap-tile"><p class="sap-tile-n">{paid.length}</p><p class="sap-tile-l">paid</p></div>
-        <div class="sap-tile"><p class="sap-tile-n">{sections.length}</p><p class="sap-tile-l">categories</p></div>
-      </div>
-    </section>
-
-    <section class="sap-band sap-blue">
-      <div class="sap-wrap sap-prose">
-        <p><strong>Before you install:</strong> third-party Odoo apps run on Odoo.sh and On-Premise
-        databases only. They cannot be installed on Odoo Online (SaaS).</p>
-      </div>
-    </section>
-
-    <section class="sap-band" aria-label="Find an app">
-      <div class="sap-wrap sap-filterbar">
-        <input
-          type="search"
-          id="sapSearch"
-          class="sap-search"
-          placeholder="Search by name or keyword…"
-          aria-label="Search Odoo apps"
-        />
-        <div class="sap-pill-row" role="group" aria-label="Filter by category">
-          <button type="button" class="sap-pill active" data-cat="all">All <span class="sap-count">{odooApps.length}</span></button>
-          {sections.map((section) => (
-            <button type="button" class="sap-pill" data-cat={section.name}>{section.name} <span class="sap-count">{section.apps.length}</span></button>
-          ))}
-        </div>
-        <div class="sap-pill-row" role="group" aria-label="Filter by price">
-          <button type="button" class="sap-pill active" data-price="all">All prices</button>
-          <button type="button" class="sap-pill" data-price="free">Free</button>
-          <button type="button" class="sap-pill" data-price="paid">Paid</button>
-        </div>
-        <p class="sap-filter-count"><span id="sapVisibleCount">{odooApps.length}</span> of {odooApps.length} apps</p>
-      </div>
-    </section>
-
-    <section class="sap-band sap-tint" aria-label="All apps">
-      <div class="sap-wrap">
-        <div class="sap-rows" id="sapRows">
-          {[...odooApps]
-            .sort((a, b) => a.name.localeCompare(b.name))
-            .map((app) => {
-              const category = (app.category || 'Other').split('/')[0].trim();
-              const search = [app.name, app.tech, app.tagline, app.summary].filter(Boolean).join(' ').toLowerCase();
-              return (
-                <a class="sap-app" href={odooAppHref(app)} data-category={category} data-free={app.price ? '0' : '1'} data-search={search}>
-                  <span class="sap-app-head">
-                    <span class="sap-app-name">{app.name}</span>
-                    <span class={app.price ? 'sap-app-price' : 'sap-app-price free'}>{formatPrice(app)}</span>
-                  </span>
-                  <span class="sap-app-cat">{category}</span>
-                  <span class="sap-app-tag">{app.tagline || app.summary}</span>
-                  {app.hasVideo && <span class="sap-app-video">▶ Demo video</span>}
-                </a>
-              );
-            })}
-        </div>
-        <p class="sap-filter-count" id="sapEmptyState" style="display:none; text-align:center; padding: 2rem 0;">
-          No apps match that search — try a different word or clear the filters.
-        </p>
-      </div>
-    </section>
+  <div class="wrap page">
+    <p class="count" id="count" aria-live="polite">{odooApps.length} apps</p>
+    <ul class="rows" id="rows">
+      {sorted.map((app) => (
+        <li data-cat={cat(app)} data-price={app.price ? 'paid' : 'free'}
+          data-text={[app.name, app.tech, app.tagline, app.summary].filter(Boolean).join(' ').toLowerCase()}>
+          <a href={odooAppHref(app)}>
+            <span class="what">{app.tagline || app.summary.split(':')[0]}</span>
+            <span>{app.name}</span>
+            <span class="price">{formatPrice(app)}</span>
+          </a>
+        </li>
+      ))}
+    </ul>
+    <button type="button" id="more" class="btn" hidden>Show all</button>
+    <p class="note">Apps install on Odoo.sh and on-premise databases. Odoo Online does not allow third-party apps. <a href="/odoo-guides/">Read the how-to guides</a></p>
   </div>
 
-  <script>
-    const rows = Array.from(document.querySelectorAll('.sap-app'));
-    const searchInput = document.getElementById('sapSearch');
-    const catPills = Array.from(document.querySelectorAll('[data-cat]'));
-    const pricePills = Array.from(document.querySelectorAll('[data-price]'));
-    const countEl = document.getElementById('sapVisibleCount');
-    const emptyState = document.getElementById('sapEmptyState');
-    let activeCat = 'all';
-    let activePrice = 'all';
+  <script define:vars={{ FIRST }}>
+    const $ = (id) => document.getElementById(id);
+    const rows = [...$('rows').children];
+    const q = $('q'), cat = $('cat'), price = $('price'), more = $('more');
+    let all = false;
 
-    function applyFilters() {
-      const q = searchInput.value.trim().toLowerCase();
-      let visible = 0;
-      for (const row of rows) {
-        const matchesCat = activeCat === 'all' || activeCat.split(',').includes(row.dataset.category);
-        const matchesPrice = activePrice === 'all' || row.dataset.free === (activePrice === 'free' ? '1' : '0');
-        const matchesSearch = q.split(/\s+/).every((w) => (row.dataset.search || '').includes(w));
-        const show = matchesCat && matchesPrice && matchesSearch;
-        row.classList.toggle('sap-hidden', !show);
-        if (show) visible++;
-      }
-      if (countEl) countEl.textContent = String(visible);
-      if (emptyState) emptyState.style.display = visible === 0 ? 'block' : 'none';
+    function apply() {
+      const words = q.value.trim().toLowerCase().split(/\s+/);
+      const cats = cat.value.split(',');
+      const hits = rows.filter((r) => (cat.value === 'all' || cats.includes(r.dataset.cat))
+        && (price.value === 'all' || r.dataset.price === price.value)
+        && words.every((w) => r.dataset.text.includes(w)));
+      const shown = new Set(all ? hits : hits.slice(0, FIRST));
+      for (const r of rows) r.hidden = !shown.has(r);
+      $('count').textContent = hits.length ? `${hits.length} ${hits.length === 1 ? 'app' : 'apps'}`
+        : 'No app matches that. Try one shorter word, or choose all departments.';
+      more.hidden = shown.size === hits.length;
+      more.textContent = `Show all ${hits.length}`;
     }
 
-    // Links from the homepage arrive as ?q=late+invoice or ?cat=Inventory,Warehouse
+    // The homepage links here as ?q=late+invoice or ?cat=Inventory,Warehouse
     const params = new URLSearchParams(location.search);
-    searchInput.value = params.get('q') || '';
-    activeCat = params.get('cat') || 'all';
-    catPills.forEach((b) => b.classList.toggle('active', activeCat.split(',').includes(b.dataset.cat)));
-    applyFilters();
-
-    if (searchInput) searchInput.addEventListener('input', applyFilters);
-    catPills.forEach((btn) => btn.addEventListener('click', () => {
-      catPills.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activeCat = btn.dataset.cat || 'all';
-      applyFilters();
-    }));
-    pricePills.forEach((btn) => btn.addEventListener('click', () => {
-      pricePills.forEach((b) => b.classList.remove('active'));
-      btn.classList.add('active');
-      activePrice = btn.dataset.price || 'all';
-      applyFilters();
-    }));
+    q.value = params.get('q') || '';
+    const wanted = params.get('cat');
+    if (wanted) {
+      if (![...cat.options].some((o) => o.value === wanted)) cat.add(new Option(wanted.split(',').join(' and '), wanted));
+      cat.value = wanted;
+    }
+    apply();
+    for (const el of [q, cat, price]) el.addEventListener('input', () => { all = false; apply(); });
+    more.addEventListener('click', () => {
+      all = true; apply();
+      rows.filter((r) => !r.hidden)[FIRST]?.querySelector('a').focus();
+    });
+    q.form.addEventListener('submit', (e) => e.preventDefault());
   </script>
 </Layout>
+
+<style>
+  .find { display: grid; grid-template-columns: minmax(0, 1fr) 15rem 11rem; gap: 1rem; margin-top: 2rem; }
+  .find label { display: grid; gap: 0.35rem; font-weight: 600; font-size: 0.95rem; }
+  .find input, .find select { font: 400 1.05rem var(--font-sans); color: var(--ink); background: #fff; border: 0; border-radius: 8px; min-height: 48px; padding: 0 0.9rem; width: 100%; }
+  .find input::placeholder { color: var(--text-muted); opacity: 1; }
+  .page { padding-block: 2rem 5rem; line-height: 1.5; }
+  .count { font-weight: 600; margin: 0 0 1rem; }
+  .rows a { display: grid; grid-template-columns: minmax(0, 1fr) 15rem 7rem; gap: 1.5rem; align-items: baseline; padding: 1rem 0; }
+  .price { text-align: right; font-variant-numeric: tabular-nums; }
+  #more { border: 0; font: 600 1rem var(--font-sans); cursor: pointer; margin-top: 2rem; min-height: 48px; }
+  .note { color: var(--text-muted); margin: 2.5rem 0 0; }
+  .note a { color: var(--moss-dark); }
+  [hidden] { display: none !important; }
+  @media (max-width: 768px) {
+    .find { grid-template-columns: 1fr 1fr; }
+    .find .q { grid-column: 1 / -1; }
+    .rows a { grid-template-columns: 1fr auto; gap: 0.2rem 1rem; }
+    .rows .what { grid-column: 1 / -1; }
+  }
+</style>

@@ -1,7 +1,8 @@
 ---
+import PageTop from '../../components/PageTop.astro';
 import Layout from '../../layouts/Layout.astro';
 import { apps, appSoftwareApplicationJsonLd, contacts } from '../../data/site.js';
-import { odooApps } from '../../data/odooApps.js';
+import { odooApps, formatPrice } from '../../data/odooApps.js';
 
 export function getStaticPaths() {
   return apps.map((app) => ({ params: { slug: app.slug }, props: { app } }));
@@ -23,7 +24,7 @@ const videoJsonLd = youtubeId && {
   embedUrl: `https://www.youtube.com/embed/${youtubeId}`,
   thumbnailUrl: `https://i.ytimg.com/vi/${youtubeId}/maxresdefault.jpg`,
 };
-const ctaLabel = app.platform === 'Chrome' ? 'View on Chrome Web Store' : 'View on Odoo Apps';
+const ctaLabel = app.platform === 'Chrome' ? `Add ${app.name} to Chrome` : 'Get it for Odoo 19';
 
 // These four Odoo apps keep their pre-/odoo-apps URL, and the store's Live
 // Preview button (live_test_url) redirects here - so the demo offer has to
@@ -43,73 +44,44 @@ const demoMailto = generated
   title={app.name}
   description={app.description}
 >
-  <section class="page-section app-detail">
-    <div class="container">
-      <div class="log-row"><span class="log-tag">{app.platform}</span>{app.price && <span class="log-tag gold">{app.price}</span>}</div>
-      <h2 class="section-title">{app.name}</h2>
-      <p class="venture-tagline">{app.tagline}</p>
+  <PageTop
+    title={app.name} lead={app.tagline}
+    crumb={generated ? 'Odoo apps' : 'Chrome extensions'} crumbHref={generated ? '/odoo-apps' : '/apps'}
+  >
+    {generated && (
+      <p class="lead"><strong>{generated.freeForNow ? 'Free for a limited time' : formatPrice(generated)}</strong> on the Odoo App Store. Runs on Odoo.sh and on-premise, not on Odoo Online.</p>
+    )}
+    <p class="actions">
+      <a class="btn" href={app.url} target="_blank" rel="noopener noreferrer">{ctaLabel}</a>
+      {generated?.storeUrl20 && <a class="btn" href={generated.storeUrl20} target="_blank" rel="noopener noreferrer">Get it for Odoo 20</a>}
+      {generated && <a href={demoMailto}>Ask for a live demo</a>}
+      {app.webUrl && <a href={app.webUrl} target="_blank" rel="noopener noreferrer">Open the web app</a>}
+      {app.privacyUrl && <a href={app.privacyUrl} target="_blank" rel="noopener noreferrer">Privacy policy</a>}
+    </p>
+  </PageTop>
 
-      <div class="hero-actions" style="justify-content: center;">
-        <a class="cta-button primary" href={app.url} target="_blank" rel="noopener noreferrer">{ctaLabel}</a>
-        {app.webUrl && (
-          <a class="cta-button secondary" href={app.webUrl} target="_blank" rel="noopener noreferrer">Open Web App</a>
-        )}
-        {app.privacyUrl && (
-          <a class="cta-button secondary" href={app.privacyUrl} target="_blank" rel="noopener noreferrer">Privacy Policy</a>
-        )}
-        {generated && (
-          <a class="cta-button secondary" href={demoMailto}>Request a live demo</a>
-        )}
-      </div>
-      {generated && (
-        <p class="demo-note">
-          {generated.youtubeId
-            ? `The video below shows ${app.name} running on a real Odoo 19 database. Want it driven against your own data, or a question answered first? Ask and we will set up a session.`
-            : `Want to see ${app.name} running against your own data before you buy? Ask and we will set up a session.`}
-        </p>
-      )}
-
+  <div class="wrap">
+    <div class="text">
       {youtubeId && (
-        <div class="video-frame">
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${youtubeId}`}
-            title={`${app.name} demo video`}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-            allowfullscreen
-          ></iframe>
-        </div>
+        <iframe class="video" src={`https://www.youtube-nocookie.com/embed/${youtubeId}`} title={`${app.name} demo video`}
+          loading="lazy" allow="encrypted-media; picture-in-picture" allowfullscreen></iframe>
       )}
-
-      {(app.body ?? [app.description]).map((paragraph) => (
-        <p>{paragraph}</p>
-      ))}
-
+      {(app.body ?? [app.description]).map((paragraph) => <p>{paragraph}</p>)}
       {app.features && (
         <>
-          <h3>What you get</h3>
-          <ul class="feature-list">
-            {app.features.map((feature) => <li>{feature}</li>)}
-          </ul>
+          <h2>What you get</h2>
+          <ul>{app.features.map((feature) => <li>{feature}</li>)}</ul>
         </>
       )}
-
-      {app.screenshots && (
-        <div class="screenshot-grid">
-          {app.screenshots.map((shot) => (
-            <figure class="screenshot-card">
-              <img src={shot.src} alt={shot.alt} loading="lazy" />
-              <figcaption>{shot.alt}</figcaption>
-            </figure>
-          ))}
-        </div>
-      )}
-
-      <p style="text-align: center; margin-top: 2rem;">
-        <a href="/apps">← Back to Apps</a>
-      </p>
     </div>
-  </section>
+    {app.screenshots && (
+      <div class="shots">
+        {app.screenshots.map((shot) => (
+          <figure><img src={shot.src} alt={shot.alt} loading="lazy" /><figcaption>{shot.alt}</figcaption></figure>
+        ))}
+      </div>
+    )}
+  </div>
 
   <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   {videoJsonLd && (
@@ -118,23 +90,10 @@ const demoMailto = generated
 </Layout>
 
 <style>
-  .demo-note { max-width: 62ch; margin: 0.9rem auto 0; text-align: center; font-size: 0.92rem; opacity: 0.75; }
-
-  .video-frame {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    margin: 2rem auto;
-    max-width: 44rem;
-    border-radius: 8px;
-    overflow: hidden;
-    background: var(--ink);
-  }
-
-  .video-frame iframe {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
+  .video { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 12px; background: var(--ink); margin-bottom: 2rem; }
+  .text { padding-bottom: 1rem; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 2.5rem; align-items: start; padding-bottom: 5rem; }
+  figure { margin: 0; }
+  figure img { display: block; max-width: 100%; max-height: 34rem; height: auto; border: 1px solid var(--border-sand); border-radius: 8px; }
+  figcaption { color: var(--text-muted); font-size: 0.95rem; line-height: 1.45; margin-top: 0.5rem; }
 </style>

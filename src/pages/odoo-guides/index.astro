@@ -1,25 +1,21 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import '../../styles/sap.css';
+import PageTop from '../../components/PageTop.astro';
 
 const guides = Object.values(import.meta.glob('./*.md', { eager: true }))
   .sort((a, b) => a.frontmatter.order - b.frontmatter.order);
 ---
 
 <Layout title="Odoo how-to guides" description="Short how-to guides for everyday Odoo purchase, accounting and email jobs." path="/odoo-guides/">
-  <section class="guides">
-    <h1>Odoo how-to guides</h1>
-    <p>Each guide gives the method and its limits. Some Odoo links are affiliate links, marked on the page.</p>
-    <ul>
-      {guides.map((g) => (<li><a href={`${g.url}/`}>{g.frontmatter.title}</a></li>))}
+  <PageTop title="Odoo how-to guides" lead="Each guide gives the method first, then its limits. Some links to Odoo are affiliate links, and they are marked." />
+  <div class="wrap">
+    <ul class="rows guides">
+      {guides.map((g) => (<li><a href={`${g.url}/`}><span class="what">{g.frontmatter.title}</span></a></li>))}
     </ul>
-  </section>
+  </div>
 </Layout>
 
 <style>
-  .guides { max-width: 68ch; margin: 0 auto; padding: 3rem 1.25rem 4rem; line-height: 1.65; }
-  .guides h1 { margin-bottom: 1rem; }
-  .guides ul { list-style: none; padding: 0; margin-top: 1.5rem; }
-  .guides li { border-top: 1px solid rgba(0,0,0,0.15); padding: 0.9rem 0; }
-  .guides a { color: var(--moss-dark); }
+  .guides { padding-block: clamp(2rem, 5vw, 3.5rem) 5rem; }
+  .guides li:first-child { border-top: 0; }
 </style>

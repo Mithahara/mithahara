@@ -1,25 +1,35 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import PageTop from '../components/PageTop.astro';
 import { contacts } from '../data/site.js';
 ---
 <Layout
   path="/contact"
   title="Contact"
-  description="Get in touch with Mithahara — Ahar food orders, bulk enquiries, or the Odoo/Chrome apps team."
+  description="Contact Mithahara about an Odoo app, a Chrome extension, or a food order from Ahar in Panchkula."
 >
-  <section class="page-section">
-    <div class="container">
-      <h2 class="section-title">Contact</h2>
-      <p class="venture-description">
-        Ahar is open daily, 7 AM – 2:30 PM. Bulk orders for offices, events, and gatherings are
-        welcome — email or WhatsApp us to plan one. For the Odoo apps or ClipMark, the same email
-        reaches the team.
-      </p>
-      <div class="contact-card">
-        <span class="contact-email"><a href={`mailto:${contacts.email}`}>{contacts.email}</a></span>
-        <div class="contact-address">{contacts.address}</div>
-        <a class="contact-whatsapp" href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">Join our WhatsApp channel →</a>
-      </div>
-    </div>
-  </section>
+  <PageTop title="Contact" lead="The same team answers both addresses." />
+  <div class="wrap two">
+    <section>
+      <h2>Odoo apps and extensions</h2>
+      <p>For a problem with an app, tell us its name, your Odoo version, and whether you are on Odoo.sh or your own server.</p>
+      <p><a class="btn" href="mailto:support@mithahara.com">support@mithahara.com</a></p>
+    </section>
+    <section>
+      <h2>Ahar food orders</h2>
+      <p>For bulk orders, tell us the date, the number of people and the place.</p>
+      <p><a class="btn" href={`mailto:${contacts.email}`}>{contacts.email}</a></p>
+      <p><a href={contacts.whatsapp} target="_blank" rel="noopener noreferrer">Join our WhatsApp channel</a></p>
+      <address>{contacts.address}</address>
+    </section>
+  </div>
 </Layout>
+
+<style>
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem 4.5rem; padding-block: clamp(2.5rem, 5vw, 4rem) 5rem; line-height: 1.6; }
+  h2 { font-size: 1.7rem; line-height: 1.2; margin: 0 0 0.75rem; }
+  p { margin: 0 0 1.1rem; max-width: 46ch; }
+  a:not(.btn) { color: var(--moss-dark); }
+  address { font-style: normal; }
+  @media (max-width: 768px) { .two { grid-template-columns: 1fr; } }
+</style>

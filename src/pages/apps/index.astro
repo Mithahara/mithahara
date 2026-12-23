@@ -1,31 +1,50 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import AppsGrid from '../../components/AppsGrid.astro';
-import CtaBand from '../../components/CtaBand.astro';
+import PageTop from '../../components/PageTop.astro';
+import { apps } from '../../data/site.js';
+import { odooApps } from '../../data/odooApps.js';
+
+const extensions = apps.filter((app) => app.platform === 'Chrome');
 ---
 <Layout
   path="/apps"
-  title="Apps"
-  description="Chrome extensions, Odoo apps, and AI prompt guides built at Mithahara — ClipMark, Duckout, the full Odoo Apps catalog, and Occasionly."
+  title="Chrome extensions"
+  description="Chrome extensions made by Mithahara: ClipMark for YouTube notes and flashcards, and Duckout for hiding a tab with one key."
 >
-  <section class="venture-section apps-section" id="apps">
-    <div class="container">
-      <div class="log-row"><span class="log-tag">log/003 — Shipping</span></div>
-      <h2 class="section-title">Apps</h2>
-      <p class="venture-tagline">Chrome Extensions, Odoo Apps &amp; Prompt Guides, Built at Mithahara</p>
-      <p class="venture-description">
-        Alongside our food ventures, we build and ship Chrome extensions, Odoo apps, and AI prompt
-        guides for other businesses. Here's what's live so far.
-      </p>
-      <AppsGrid />
-    </div>
-  </section>
-
-  <CtaBand
-    title="Browse the Full Odoo Catalog"
-    description="Every module we ship lives on the Odoo Apps Store. (This link is an affiliate link.)"
-    ctaLabel="Explore Odoo Apps"
-    ctaHref="https://www.odoo.com/r/aff-mithahara"
-    ctaExternal
-  />
+  <PageTop title="Chrome extensions" lead="ClipMark turns YouTube videos into notes and flashcards. Duckout hides a tab with one key and keeps it running." />
+  <div class="wrap">
+    {extensions.map((app) => (
+      <section class="ext">
+        <div>
+          <h2><a href={`/apps/${app.slug}`}>{app.name}</a></h2>
+          <p>{app.description}</p>
+          <p class="actions">
+            <a class="btn" href={app.url} target="_blank" rel="noopener noreferrer">Add {app.name} to Chrome</a>
+            <a href={`/apps/${app.slug}`}>How it works</a>
+          </p>
+        </div>
+        <a href={`/apps/${app.slug}`} class="shot" tabindex="-1" aria-hidden="true"><img src={app.screenshots[0].src} alt="" loading="lazy" /></a>
+      </section>
+    ))}
+    <section class="more">
+      <h2>More from us</h2>
+      <ul class="rows">
+        <li><a href="/odoo-apps"><span class="what">{odooApps.length} apps for Odoo 19 and 20</span></a></li>
+        <li><a href="https://occasionly.in" target="_blank" rel="noopener noreferrer"><span class="what">Occasionly: AI prompt guides that turn a shop's product photos into festive posts</span></a></li>
+      </ul>
+    </section>
+  </div>
 </Layout>
+
+<style>
+  .ext { display: grid; grid-template-columns: 5fr 7fr; gap: clamp(1.75rem, 5vw, 4.5rem); align-items: center; padding: clamp(2.5rem, 6vw, 4.5rem) 0; border-bottom: 1px solid var(--border-sand); line-height: 1.6; }
+  h2 { font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.12; margin: 0 0 0.75rem; }
+  h2 a { color: var(--ink); text-decoration: none; }
+  p { margin: 0; }
+  .actions { margin-top: 1.5rem; }
+  a:not(.btn) { color: var(--moss-dark); }
+  .shot img { display: block; width: 100%; max-height: 26rem; object-fit: contain; object-position: center; }
+  .more { padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+  .more .rows a { color: var(--ink); }
+  @media (max-width: 768px) { .ext { grid-template-columns: 1fr; } }
+</style>
