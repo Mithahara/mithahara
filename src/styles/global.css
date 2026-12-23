@@ -156,8 +156,11 @@ section {
 }
 
 .nav-links a.active {
-  background: var(--moss);
-  color: #FFFFFF;
+  color: var(--moss-dark);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 6px;
 }
 
 .nav-toggle {
@@ -229,7 +232,6 @@ section {
   .nav-links li:last-child a { border-bottom: none; }
 
   .nav-links a:hover { background: var(--moss-tint); color: var(--moss); }
-  .nav-links a.active { background: var(--moss); color: #FFFFFF; }
 }
 
 .main-content {
