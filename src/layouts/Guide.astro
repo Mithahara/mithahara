@@ -1,0 +1,34 @@
+---
+import Layout from './Layout.astro';
+import '../styles/sap.css';
+import { odooApps, odooAppHref } from '../data/odooApps.js';
+
+const { title, description, tech, disclosure, odooUrl, odooLabel } = Astro.props.frontmatter;
+const app = odooApps.find((a) => a.tech === tech);
+if (!app) throw new Error(`guide "${title}": no app ${tech} in odooApps.js`);
+---
+
+<Layout title={title} description={description} path={Astro.url.pathname}>
+  <article class="guide">
+    <p><a href="/odoo-guides/">All Odoo guides</a></p>
+    <h1>{title}</h1>
+    <p class="guide-note">{disclosure}</p>
+    <slot />
+    <h2>Links</h2>
+    <ul>
+      <li><a href={odooUrl} rel="sponsored nofollow noopener">Odoo {odooLabel} (affiliate link)</a></li>
+      <li><a href={odooAppHref(app)}>{app.name} for Odoo</a></li>
+    </ul>
+    <p class="guide-note">{disclosure}</p>
+  </article>
+</Layout>
+
+<style>
+  .guide { max-width: 68ch; margin: 0 auto; padding: 3rem 1.25rem 4rem; line-height: 1.65; overflow-wrap: break-word; }
+  .guide h1 { line-height: 1.15; margin: 0.5rem 0 1.25rem; }
+  .guide :global(h2) { font-size: 1.3rem; margin: 2rem 0 0.5rem; }
+  .guide :global(p), .guide :global(ul) { margin: 0 0 1rem; }
+  .guide :global(ul) { padding-left: 1.25rem; }
+  .guide a, .guide :global(a) { color: var(--moss-dark); text-decoration: underline; }
+  .guide-note { font-size: 0.9rem; border-block: 1px solid currentColor; padding: 0.75rem 0; opacity: 0.8; }
+</style>
